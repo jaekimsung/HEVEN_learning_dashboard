@@ -1,5 +1,5 @@
 import {colors, drawMap, number, position, Replay} from "./render.js";
-import {element, fields, metricPanel, statusLabels, stepPanel} from "./education.js";
+import {element, fields, metricPanel, statusLabels, stepPanel, theoryContent} from "./education.js";
 
 const $ = id => document.getElementById(id);
 let catalog;
@@ -104,9 +104,9 @@ function updateStatic() {
   $("goal-yaw-label").hidden = state.algorithm !== "hybrid";
   $("heat-layer").hidden = !grid();
   createParameters();
-  const {intro, state: form, formula, limit, use, experiment, change, fixed, observe, trend, question} = lesson();
-  $("theory").replaceChildren(element("p", intro), fields([["상태", form]]),
-    element("pre", formula, "formula"), element("p", limit), element("p", "적용 사례 · " + use));
+  const {intro, experiment, change, fixed, observe, trend, question} = lesson();
+  $("theory-preview").textContent = intro;
+  $("theory").replaceChildren(theoryContent(lesson()));
   $("experiment").replaceChildren(element("h3", experiment),
     element("p", "변경 · " + change), element("p", "고정 · " + fixed),
     element("p", "관찰 · " + observe), element("p", trend), element("p", question, "callout"));

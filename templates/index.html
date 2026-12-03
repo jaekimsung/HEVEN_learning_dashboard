@@ -102,10 +102,14 @@
           <div class="panel-heading"><h2>단계 분석</h2><span id="step-tag" class="step-tag">대기</span></div>
           <div id="explanation"></div>
         </section>
-        <section class="panel">
-          <div class="panel-heading"><h2>핵심 이론</h2></div>
+        <details class="panel theory-panel" id="theory-panel">
+          <summary class="theory-summary">
+            <span class="theory-title">핵심 이론</span>
+            <span class="theory-action" aria-hidden="true"><span>자세히 보기</span><span>접기</span></span>
+            <span id="theory-preview" class="theory-preview"></span>
+          </summary>
           <div id="theory"></div>
-        </section>
+        </details>
         <section class="panel">
           <div class="panel-heading"><h2>추천 실험</h2></div>
           <div id="experiment"></div>

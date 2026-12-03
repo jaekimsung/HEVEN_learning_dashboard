@@ -98,6 +98,14 @@ await import(moduleData(readFileSync(new URL("../static/app.js", import.meta.url
 
 assert.equal($("lesson-name").textContent, "A*");
 assert.equal($("algorithms").childElementCount, 5);
+const theoryPanel = $("theory-panel");
+const theorySummary = theoryPanel.querySelector("summary");
+assert.equal(theoryPanel.open, false);
+assert.match($("theory-preview").textContent, /추정 비용/);
+theorySummary.click();
+assert.equal(theoryPanel.open, true);
+assert.match($("theory").textContent, /A의 점수는 8, B는 6/);
+assert.equal($("theory").querySelectorAll("ol li").length, 3);
 assert(paintCalls > 0);
 await run();
 assert.match($("metrics").textContent, /목표 도달/);
@@ -145,13 +153,21 @@ assert.equal($("reference-map").hidden, false);
 assert.equal($("explanation").querySelectorAll(".compare-copy").length, 2);
 assert.match($("metrics").textContent, /Dijkstra.*A\*/);
 
-for (const [name, preset, description] of [
-  ["dijkstra", "open", /누적 비용이 가장 작은/],
-  ["rrt", "avoid", /랜덤 샘플 생성/],
-  ["hybrid", "parking", /차량 자세/],
-  ["dwa", "narrow", /속도 평가/],
+for (const [name, preset, description, example] of [
+  ["dijkstra", "open", /누적 비용이 가장 작은/, /기록을 5 m로/],
+  ["rrt", "avoid", /랜덤 샘플 생성/, /나뭇가지/],
+  ["hybrid", "parking", /차량 자세/, /같은 위치에 멈춰 있어도/],
+  ["dwa", "narrow", /속도 평가/, /0\.76~1\.24 m\/s/],
 ]) {
   choose(name);
+  assert.equal(theoryPanel.open, true);
+  assert.match($("theory").textContent, example);
+  assert.equal($("theory").querySelectorAll("ol li").length, 3);
+  assert.match($("theory").textContent, /시뮬레이션에서 확인하기/);
+  theorySummary.click();
+  assert.equal(theoryPanel.open, false);
+  theorySummary.click();
+  assert.equal(theoryPanel.open, true);
   change($("preset"), preset);
   await run();
   assert.match($("metrics").textContent, /목표 도달/);

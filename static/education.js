@@ -17,6 +17,23 @@ export function fields(rows, cls = "kv") {
   return list;
 }
 
+export function theoryContent(lesson) {
+  const {example, steps, watch, terms} = lesson.theory;
+  const order = element("ol", null, "theory-steps");
+  order.append(...steps.map(step => element("li", step)));
+
+  const content = document.createDocumentFragment();
+  content.append(
+    element("h3", "예시로 이해하기"), element("p", example),
+    element("h3", "어떻게 동작하나요?"), order,
+    element("h3", "시뮬레이션에서 확인하기"), element("p", watch),
+    element("h3", "기호와 핵심 식"), element("pre", lesson.formula, "formula"),
+    element("p", terms), element("p", "기록하는 상태 · " + lesson.state),
+    element("h3", "활용과 한계"), element("p", lesson.use), element("p", lesson.limit),
+  );
+  return content;
+}
+
 const results = {
   updated: "비용 갱신", reopened: "다시 열기", kept: "기존 비용 유지", blocked: "충돌 또는 경계",
   valid: "충돌 없음", accepted: "후보 승인", selected: "최종 선택", reverse_disabled: "후진 제한",
