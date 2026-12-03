@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HEVEN 판단팀 Path Planning Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" type="module"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">
+      <img class="brand-logo" src="{{ url_for('static', filename='heven-logo.png') }}" width="7654" height="1504" alt="">
+      <span>HEVEN 판단팀 Path Planning Lab</span>
+    </a>
+    <a class="guide" href="/guide" target="_blank" rel="noopener">학습 가이드</a>
+  </header>
+  <nav id="algorithms" class="algorithms" aria-label="알고리즘 선택"></nav>
+  <main>
+    <section class="overview" aria-labelledby="lesson-name">
+      <div><p id="family" class="eyebrow"></p><h1 id="lesson-name">A*</h1><p id="intro"></p></div>
+      <div class="run-status"><span id="status" role="status" data-tone="idle">실행 대기</span><label for="mode" class="sr">비교 모드</label>
+        <select id="mode"><option value="single">단일 시뮬레이션</option><option value="grid">Dijkstra ↔ A*</option><option value="reference">A* 참고 경로 비교</option></select>
+      </div>
+    </section>
+    <p class="message" id="message" role="status" hidden></p>
+    <div class="workspace">
+      <aside class="controls" aria-label="시뮬레이션 설정">
+        <section class="panel">
+          <div class="panel-heading"><h2>환경 설정</h2><button id="clear" class="quiet" type="button">맵 비우기</button></div>
+          <label class="stack">시나리오<select id="preset"></select></label>
+          <details id="preset-details"><summary>시나리오 학습 포인트</summary><div id="preset-notes"></div></details>
+          <div class="section-label">맵 편집</div>
+          <div id="edit-tools" class="edit-tools" aria-label="맵 편집 도구">
+            <button type="button" data-tool="start"><i class="dot green"></i>시작점</button>
+            <button type="button" data-tool="goal"><i class="dot red"></i>목표점</button>
+            <button type="button" data-tool="add">＋ 장애물</button>
+            <button type="button" data-tool="erase">− 지우기</button>
+          </div>
+          <p id="map-points" class="muted points"></p>
+          <div class="form-grid">
+            <label class="stack">가로 (m)<input type="number" id="width" min="10" max="50" step="1"></label>
+            <label class="stack">세로 (m)<input type="number" id="height" min="10" max="50" step="1"></label>
+          </div>
+          <div id="yaw-control" class="form-grid">
+            <label class="stack">시작 방향 (°)<input type="number" id="start_yaw" min="-180" max="180"></label>
+            <label class="stack" id="goal-yaw-label">목표 방향 (°)<input type="number" id="goal_yaw" min="-180" max="180"></label>
+          </div>
+          <button id="random" type="button" class="wide">랜덤 장애물</button>
+        </section>
+        <section class="panel">
+          <div class="panel-heading"><h2>파라미터</h2><button id="defaults" class="quiet" type="button">기본값</button></div>
+          <div id="parameters"></div>
+          <div id="parameter-help" class="callout"></div>
+        </section>
+      </aside>
+      <div class="stage">
+        <section class="panel simulator" aria-label="시뮬레이션">
+          <div class="panel-heading sim-heading">
+            <div><h2>시뮬레이션 맵</h2><p class="muted" id="map-caption">환경을 편집하고 실행을 눌러보세요.</p></div>
+            <details class="layers"><summary>레이어</summary>
+              <div><label><input type="checkbox" data-layer="search" checked> 탐색</label>
+              <label><input type="checkbox" data-layer="path" checked> 경로</label>
+              <label><input type="checkbox" data-layer="obstacles" checked> 장애물</label>
+              <label id="heat-layer"><input type="checkbox" data-layer="heat"> g 비용 히트맵</label></div>
+            </details>
+          </div>
+          <div id="maps" class="maps">
+            <div class="map-wrap"><h3 id="map-primary-title"></h3><canvas id="map-primary" aria-label="주 시뮬레이션 맵"></canvas></div>
+            <div class="map-wrap" id="reference-map" hidden><h3 id="map-secondary-title"></h3><canvas id="map-secondary" aria-label="비교 시뮬레이션 맵"></canvas></div>
+            <output id="tooltip" class="tooltip" hidden></output>
+          </div>
+          <div id="legend" class="legend" aria-label="범례"></div>
+          <div class="playback">
+            <div class="timeline"><label for="timeline">탐색 진행</label><output id="step-count">0 / 0</output><input id="timeline" type="range" min="0" max="0" value="0" disabled></div>
+            <div class="transport">
+              <button id="run" type="button" class="accent">▶ 실행</button>
+              <button id="play" type="button" disabled>재생</button>
+              <div class="nav-buttons">
+                <button id="first" type="button" aria-label="처음으로" title="처음으로" disabled>⏮</button>
+                <button id="prev" type="button" aria-label="이전 단계" title="이전 단계" disabled>‹</button>
+                <button id="next" type="button" aria-label="다음 단계" title="다음 단계" disabled>›</button>
+                <button id="last" type="button" aria-label="끝으로" title="끝으로" disabled>⏭</button>
+              </div>
+              <button id="reset" type="button">초기화</button>
+              <label class="speed"><span class="sr">재생 속도</span><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+            </div>
+          </div>
+        </section>
+        <section class="panel" aria-label="실행 결과">
+          <div class="panel-heading"><h2>실행 결과</h2><span id="render-time" class="muted"></span></div>
+          <div id="metrics" class="metrics"><p class="muted">실행을 마치면 탐색과 경로 지표를 확인할 수 있습니다.</p></div>
+          <details id="history-panel" hidden><summary>최근 실험 기록</summary><div id="history"></div></details>
+        </section>
+      </div>
+      <aside class="inspector" aria-label="현재 탐색 단계와 이론">
+        <section class="panel events-panel">
+          <div class="panel-heading"><h2>단계 분석</h2><span id="step-tag" class="step-tag">대기</span></div>
+          <div id="explanation"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading"><h2>핵심 이론</h2></div>
+          <div id="theory"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading"><h2>추천 실험</h2></div>
+          <div id="experiment"></div>
+          <button id="load-experiment" class="wide" type="button">실험 설정 불러오기</button>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
